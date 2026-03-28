@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ryan's Cycling Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0d1117;
+    color: #f0ede8;
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 32px 20px 48px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+
+  .header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    letter-spacing: 4px;
+    color: #f0ede8;
+    line-height: 1;
+  }
+
+  .header h1 span {
+    color: #e8621a;
+  }
+
+  .header p {
+    font-size: 13px;
+    color: #8a8a8a;
+    margin-top: 8px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  .gut-check {
+    background: #1a1f2e;
+    border-left: 3px solid #e8621a;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 28px;
+    font-size: 13px;
+    color: #c0bdb8;
+    line-height: 1.7;
+  }
+
+  .gut-check strong {
+    color: #e8621a;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .gut-check .checks {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .check-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    margin-top: 6px;
+    flex-shrink: 0;
+  }
+
+  .check-dot.green { background: #4caf82; }
+  .check-dot.red { background: #e8621a; }
+
+  /* Day cards */
+  .days {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .day-card {
+    background: #161b27;
+    border-radius: 12px;
+    padding: 18px 20px;
+    border: 1px solid #232836;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .day-card.active {
+    border-color: #e8621a33;
+  }
+
+  .day-card.rest {
+    opacity: 0.55;
+    border-style: dashed;
+  }
+
+  .day-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px;
+    height: 100%;
+    border-radius: 12px 0 0 12px;
+  }
+
+  .day-card.monday::before { background: #4caf82; }
+  .day-card.friday::before { background: #e8621a; }
+  .day-card.saturday::before { background: #f0c040; }
+  .day-card.sunday::before { background: #6b9bd2; }
+  .day-card.rest::before { background: #333; }
+
+  .day-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+  }
+
+  .day-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 2px;
+    line-height: 1;
+  }
+
+  .day-card.monday .day-name { color: #4caf82; }
+  .day-card.friday .day-name { color: #e8621a; }
+  .day-card.saturday .day-name { color: #f0c040; }
+  .day-card.sunday .day-name { color: #6b9bd2; }
+  .day-card.rest .day-name { color: #555; }
+
+  .day-badge {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+  }
+
+  .badge-base { background: #4caf8220; color: #4caf82; }
+  .badge-long { background: #e8621a20; color: #e8621a; }
+  .badge-moderate { background: #f0c04020; color: #f0c040; }
+  .badge-easy { background: #6b9bd220; color: #6b9bd2; }
+  .badge-rest { background: #33333340; color: #666; }
+
+  .day-ride-type {
+    font-size: 13px;
+    font-weight: 600;
+    color: #f0ede8;
+    margin-bottom: 4px;
+  }
+
+  .day-stats {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 10px;
+  }
+
+  .stat {
+    font-size: 12px;
+    color: #8a8a8a;
+  }
+
+  .stat span {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+    color: #f0ede8;
+    margin-top: 1px;
+  }
+
+  .day-feel {
+    font-size: 13px;
+    color: #a0a0a0;
+    line-height: 1.6;
+    padding-top: 10px;
+    border-top: 1px solid #232836;
+  }
+
+  /* Weekly targets */
+  .weeks-section {
+    margin-bottom: 28px;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: #8a8a8a;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+
+  .week-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .week-card {
+    background: #161b27;
+    border: 1px solid #232836;
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+
+  .week-card.pullback {
+    border-color: #6b9bd240;
+    background: #161b2f;
+  }
+
+  .week-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: #8a8a8a;
+    margin-bottom: 4px;
+  }
+
+  .week-miles {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    color: #e8621a;
+    letter-spacing: 1px;
+    line-height: 1;
+  }
+
+  .week-card.pullback .week-miles { color: #6b9bd2; }
+
+  .week-note {
+    font-size: 11px;
+    color: #666;
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+
+  /* Rule cards */
+  .rules {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .rule-card {
+    background: #161b27;
+    border-radius: 10px;
+    padding: 14px 16px;
+    border: 1px solid #232836;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .rule-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: #e8621a;
+    line-height: 1;
+    flex-shrink: 0;
+    width: 24px;
+  }
+
+  .rule-text {
+    font-size: 13px;
+    color: #a0a0a0;
+    line-height: 1.6;
+  }
+
+  .rule-text strong {
+    color: #f0ede8;
+    display: block;
+    margin-bottom: 2px;
+    font-size: 14px;
+  }
+
+  .footer {
+    text-align: center;
+    margin-top: 36px;
+    font-size: 11px;
+    color: #444;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Ryan's <span>Cycling</span> Plan</h1>
+  <p>4 weeks · cardiovascular health + weight loss</p>
+</div>
+
+<!-- Gut check -->
+<div class="gut-check">
+  <strong>🚴 Real-World Effort Guide</strong>
+  <div class="checks">
+    <div class="check-item">
+      <div class="check-dot green"></div>
+      <div><strong style="color:#4caf82;font-size:12px;">You're good</strong> — Can hold a full conversation. ~12 mph cruise. This is your default.</div>
+    </div>
+    <div class="check-item">
+      <div class="check-dot red"></div>
+      <div><strong style="color:#e8621a;font-size:12px;">Back off</strong> — Breathing too hard to talk. Ease up until you can speak in sentences again.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Day cards -->
+<div class="days">
+
+  <div class="day-card monday active">
+    <div class="day-header">
+      <div class="day-name">Monday</div>
+      <div class="day-badge badge-base">Base</div>
+    </div>
+    <div class="day-ride-type">Recovery / Base Ride</div>
+    <div class="day-stats">
+      <div class="stat">Distance<span>12–15 mi</span></div>
+      <div class="stat">Time<span>45–55 min</span></div>
+      <div class="stat">Effort<span>Cruise</span></div>
+    </div>
+    <div class="day-feel">12 mph the whole time. Comfortable start to the week. Never huffing. Outdoor preferred — Peloton if needed.</div>
+  </div>
+
+  <div class="day-card rest">
+    <div class="day-header">
+      <div class="day-name">Tue / Wed</div>
+      <div class="day-badge badge-rest">Rest</div>
+    </div>
+    <div class="day-feel" style="padding-top:0; border:none;">Off the bike. Walk, stretch, sleep. Recovery is part of the work.</div>
+  </div>
+
+  <div class="day-card rest" style="opacity:0.4">
+    <div class="day-header">
+      <div class="day-name">Thursday</div>
+      <div class="day-badge badge-rest">Optional</div>
+    </div>
+    <div class="day-feel" style="padding-top:0; border:none;">Skip it most weeks. If you feel great — easy 10 mi, nothing more.</div>
+  </div>
+
+  <div class="day-card friday active">
+    <div class="day-header">
+      <div class="day-name">Friday</div>
+      <div class="day-badge badge-long">Long Ride</div>
+    </div>
+    <div class="day-ride-type">Your Anchor Ride 🔑</div>
+    <div class="day-stats">
+      <div class="stat">Distance<span>20–25 mi</span></div>
+      <div class="stat">Time<span>1h 15–1h 30m</span></div>
+      <div class="stat">Effort<span>Steady</span></div>
+    </div>
+    <div class="day-feel">Cruise pace the whole way. Let yourself breathe harder on hills — don't fight it, don't chase it. If you only ride twice this week, <strong style="color:#f0ede8;">Friday is one of them.</strong></div>
+  </div>
+
+  <div class="day-card saturday active">
+    <div class="day-header">
+      <div class="day-name">Saturday</div>
+      <div class="day-badge badge-moderate">Moderate</div>
+    </div>
+    <div class="day-ride-type">Feel Good Ride</div>
+    <div class="day-stats">
+      <div class="stat">Distance<span>15–20 mi</span></div>
+      <div class="stat">Time<span>1h–1h 15m</span></div>
+      <div class="stat">Effort<span>+ 2–3 pushes</span></div>
+    </div>
+    <div class="day-feel">Cruise pace, but pick 2–3 moments to push — a hill, a segment, a flat sprint. Then back to cruise. This is the fun ride.</div>
+  </div>
+
+  <div class="day-card sunday active">
+    <div class="day-header">
+      <div class="day-name">Sunday</div>
+      <div class="day-badge badge-easy">Optional</div>
+    </div>
+    <div class="day-ride-type">Easy Spin Only</div>
+    <div class="day-stats">
+      <div class="stat">Distance<span>10–14 mi</span></div>
+      <div class="stat">Time<span>~45 min</span></div>
+      <div class="stat">Effort<span>Easy</span></div>
+    </div>
+    <div class="day-feel">Easiest ride of the week. Just spin. If life says no — that's fine. Don't force it.</div>
+  </div>
+
+</div>
+
+<!-- Weekly targets -->
+<div class="weeks-section">
+  <div class="section-title">4-Week Mileage Targets</div>
+  <div class="week-grid">
+    <div class="week-card">
+      <div class="week-num">Week 1</div>
+      <div class="week-miles">55–60</div>
+      <div class="week-note">Establish the pattern. Don't overthink it.</div>
+    </div>
+    <div class="week-card">
+      <div class="week-num">Week 2</div>
+      <div class="week-miles">60–65</div>
+      <div class="week-note">Add a little to Friday or Saturday if feeling strong.</div>
+    </div>
+    <div class="week-card">
+      <div class="week-num">Week 3</div>
+      <div class="week-miles">65–70</div>
+      <div class="week-note">Push Friday to 25 mi if the legs are there.</div>
+    </div>
+    <div class="week-card pullback">
+      <div class="week-num">Week 4 — Pull Back</div>
+      <div class="week-miles">~55</div>
+      <div class="week-note">Shorter rides, same frequency. Recovery = adaptation.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Rules -->
+<div class="section-title">The Rules</div>
+<div class="rules">
+  <div class="rule-card">
+    <div class="rule-num">1</div>
+    <div class="rule-text"><strong>Cruise pace is the work</strong>That ~12 mph comfortable feel is where fat burns and your heart adapts. It feels too easy. That's the point.</div>
+  </div>
+  <div class="rule-card">
+    <div class="rule-num">2</div>
+    <div class="rule-text"><strong>Friday is your anchor</strong>Everything else is bonus. Protect Friday's ride above all others.</div>
+  </div>
+  <div class="rule-card">
+    <div class="rule-num">3</div>
+    <div class="rule-text"><strong>Don't spike the volume</strong>You went 45→68 mi last week. The plan keeps you building steadily. No 50% jumps.</div>
+  </div>
+  <div class="rule-card">
+    <div class="rule-num">4</div>
+    <div class="rule-text"><strong>Week 4 pullback is non-negotiable</strong>Not weakness. That's where the gains actually happen.</div>
+  </div>
+</div>
+
+<div class="footer">Ryan Bicker · March 2026 · Built with Claude</div>
+
+</body>
+</html>
